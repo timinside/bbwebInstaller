@@ -39,6 +39,9 @@ namespace bbwebInstaller
         [DataMember(Name = "args")] public List<string> Args;
         [DataMember(Name = "installed_version_path")] public string InstalledVersionPath;
         [DataMember(Name = "latest_version_url")] public string LatestVersionUrl;
+        [DataMember(Name = "description")] public string Description;
+        [DataMember(Name = "subprograms")] public List<Project> Subprograms;
+        public int Depth;
     }
 
     class AppStatus
@@ -548,8 +551,26 @@ namespace bbwebInstaller
             {
                 var m = (Manifest)serializer.ReadObject(ms);
                 if (m.Projects == null) m.Projects = new List<Project>();
+                m.Projects = FlattenProjects(m.Projects);
                 return m;
             }
+        }
+
+        static List<Project> FlattenProjects(List<Project> projects)
+        {
+            var all = new List<Project>();
+            if (projects == null) return all;
+            foreach (var p in projects) AddProject(all, p, 0);
+            return all;
+        }
+
+        static void AddProject(List<Project> all, Project p, int depth)
+        {
+            if (p == null) return;
+            p.Depth = depth;
+            all.Add(p);
+            if (p.Subprograms == null) return;
+            foreach (var child in p.Subprograms) AddProject(all, child, depth + 1);
         }
 
         static string NormalizeVer(string s)
@@ -1061,6 +1082,7 @@ namespace bbwebInstaller
             Panel installPanel;
             Panel finishPanel;
             CheckedListBox projectList;
+            Label selectDesc;
             TextBox installStatus;
             TextBox finishDetails;
             Label finishMessage;
@@ -1292,8 +1314,14 @@ namespace bbwebInstaller
                 projectList.ForeColor = TextWhite;
                 projectList.Font = new Font("Segoe UI", 10f);
                 projectList.Location = new Point(2, 92);
-                projectList.Size = new Size(640, 300);
+                projectList.Size = new Size(640, 276);
+                projectList.SelectedIndexChanged += delegate { UpdateSelectionDescription(); };
                 selectPanel.Controls.Add(projectList);
+
+                selectDesc = MakeLabel("", 8.5f, FontStyle.Regular, TextGray);
+                selectDesc.Location = new Point(2, 374);
+                selectDesc.Size = new Size(640, 22);
+                selectPanel.Controls.Add(selectDesc);
 
                 var checkAll = MakeButton(Tr("SELECT ALL", "ВЫБРАТЬ ВСЕ"), false);
                 checkAll.Location = new Point(2, 402);
@@ -1488,9 +1516,22 @@ namespace bbwebInstaller
                 foreach (var p in Projects)
                 {
                     selectList.Add(p);
-                    projectList.Items.Add(ProjectDisplayName(p, scan.Apps));
+                    var prefix = p.Depth > 0 ? new string(' ', p.Depth * 3) + "- " : "";
+                    projectList.Items.Add(prefix + ProjectDisplayName(p, scan.Apps));
                 }
                 SetAllChecked(true);
+                if (projectList.Items.Count > 0) projectList.SelectedIndex = 0;
+                UpdateSelectionDescription();
+            }
+
+            void UpdateSelectionDescription()
+            {
+                if (selectDesc == null) return;
+                int i = projectList.SelectedIndex;
+                if (i >= 0 && i < selectList.Count && !string.IsNullOrEmpty(selectList[i].Description))
+                    selectDesc.Text = selectList[i].Description;
+                else
+                    selectDesc.Text = "";
             }
 
             void ReloadManifest()

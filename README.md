@@ -59,7 +59,9 @@ bbwebinstaller.exe --installed --update-product bbruntime --logs
 Format: JSON with `installer` and `projects[]` objects.
 
 - `installer.version`, `installer.download_url` — bbweb Installer version and download URL for self-update.
-- `projects[].id`, `name`, `version`, `url`, `file`, `args` — project info, installer URL/file, and install arguments.
+- `projects[].id`, `name`, `version`, `url`, `file`, `args` - project info, installer URL/file, and install arguments.
+- `projects[].description` - optional short description shown in the software selection list.
+- `projects[].subprograms[]` - optional nested programs/components with the same fields; shown indented and installable separately.
 - `projects[].installed_version_path` — path to a file containing the installed version.
 - `projects[].latest_version_url` — URL of a file containing the latest version (when `version` is not a version URL).
 - `version` can be a literal version string or an `http(s)` URL pointing to a version file.
