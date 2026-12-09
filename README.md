@@ -13,7 +13,7 @@
 
 ## Features
 
-- Loads the project list and install parameters from a remote JSON manifest (`MANIFEST_URL` in `src/main.rs`). No offline project list is hardcoded.
+- Loads the project list and install parameters from a remote JSON manifest (`ManifestUrl` in `Program.cs`). No offline project list is hardcoded.
 - A local `manifest.json` next to the exe takes priority over the remote manifest; `--manifest-url <url|path>` overrides both.
 - Installs projects with per-project arguments from the manifest (typically `/SILENT /NORESTART`) and shows download progress/status.
 - Checks for available updates for installed programs and for bbweb Installer itself; **Install / Update all / Update manifest** actions.
@@ -66,14 +66,19 @@ Format: JSON with `installer` and `projects[]` objects.
 
 ## Build
 
-Requires a Rust toolchain (`cargo`, `rustc`, Windows MSVC target).
+Requires Windows with .NET Framework (the built-in csc.exe compiler). No extra SDK needed on Win10/11.
 
-```bash
-cargo build --release
-```
+`at
+build.cmd
+`
 
-Output: `target\release\bbwebinstaller.exe` (release profile: `lto`, `strip`, `opt-level = "z"`, static CRT).
+Or manually:
 
+`at
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe -nologo -target:winexe -optimize+ -platform:anycpu -win32icon:icon.ico -out:bbwebInstaller.exe -r:System.dll -r:System.Core.dll -r:System.Drawing.dll -r:System.Windows.Forms.dll -r:System.Runtime.Serialization.dll -r:System.Xml.dll Program.cs
+`
+
+Output: bwebInstaller.exe (WinForms, .NET Framework 4.x, runs on clean Windows 10/11).
 ## Service mode and system impact
 
 `--installed --service` (typically run by Task Scheduler at logon) loads the manifest, checks installed versions, and:
@@ -146,3 +151,5 @@ Want to follow the development, see what **bbzer0** is working on, and get news 
 <div align="center">
   Made with ❤️ by <a href="https://github.com/timinside">bbzer0</a>
 </div>
+
+
